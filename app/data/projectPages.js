@@ -1,10 +1,199 @@
 export const projectPages = [
   {
+    slug: "exoskeleton",
+    title: "Flex-Sensor Hand Exoskeleton",
+    github: "https://github.com/rahat728/exoskeleton",
+    tech: "ROS 2, URDF, RViz, ESP32, 3D Printing",
+    prev: null,
+    next: { title: "6-DOF Vision-Guided Pick & Place Robot", href: "/6dof-pick-place" },
+    content: `<p><strong>A low-cost, portable, flex-sensor-driven hand exoskeleton for post-stroke rehabilitation — built around an ESP32, five MG90S micro-servos and a 3D-printed modular linkage, with a ROS 2 / URDF model validated in RViz.</strong></p>
+
+<p><br /></p>
+
+<p>Stroke is one of the leading causes of long-term disability worldwide, and hand function is especially slow to recover. Repetitive, task-specific finger training helps drive neuroplastic recovery, but therapist-led rehabilitation is expensive and often out of reach in low- and middle-income regions. This project is an ongoing effort to build an affordable alternative: a wearable hand exoskeleton that reads the user’s intended finger motion through passive flex sensors and drives each finger with a compact servo.</p>
+
+<p><br /></p>
+
+<h1>At a glance</h1>
+
+<table>
+  <tbody>
+    <tr><th>Application</th><td>Post-stroke hand rehabilitation / assisted finger flexion</td></tr>
+    <tr><th>Actuation</th><td>Five MG90S micro-servos, one per finger</td></tr>
+    <tr><th>Controller</th><td>ESP32 + PCA9685 16-channel PWM driver over I²C</td></tr>
+    <tr><th>Sensing</th><td>Passive resistive flex sensors in voltage dividers</td></tr>
+    <tr><th>Structure</th><td>3D-printed PLA, modular per-finger rocker–link mechanism</td></tr>
+    <tr><th>Simulation</th><td>ROS 2 Humble, URDF kinematic model, RViz</td></tr>
+    <tr><th>Estimated cost</th><td>≈US$150 for the full prototype</td></tr>
+    <tr><th>Current stage</th><td>Mechanical + electronic prototype, open-loop; closed-loop control pending</td></tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<p>The work was carried out as <strong>Group 5</strong> in the Department of Mechatronics Engineering at KUET with <strong>Bishwajit Paul</strong>. My contribution in this iteration was the ROS 2 / URDF kinematic model and the RViz simulation; the repository also contains the ESP32 WebUI firmware and the ROS 2 → ESP32 bridge.</p>
+
+<p><br /></p>
+
+<h1 id="system-overview">System overview</h1>
+
+<p>The exoskeleton uses a master–slave architecture. Flex sensors mounted on a donor glove measure the intended bend of each finger, and the exoskeleton reproduces that trajectory on the impaired hand. The signal path has five stages: a flex-sensor voltage divider, ESP32 ADC sampling at roughly 100 Hz per channel, a software mapping from sensor reading to servo angle, a PCA9685 generating 50 Hz PWM over I²C, and five MG90S servos driving the finger linkages. An onboard Wi-Fi link allows optional monitoring from a browser.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/system-architecture.png" alt="System architecture of the hand exoskeleton" /></p>
+<center><h6>Fig. 1. System architecture: flex sensors → ESP32 → PCA9685 → MG90S servos → finger linkage.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/circuit-diagram.png" alt="Circuit diagram of the electronic subsystem" /></p>
+<center><h6>Fig. 2. Circuit diagram. The logic supply and the 5 V/2 A servo rail share a common ground, with decoupling capacitors near the servo power rails.</h6></center>
+
+<p><br /></p>
+
+<h2 id="hardware">Hardware</h2>
+
+<p>The electronics were chosen for cost, availability in the South Asian region and ease of assembly. An ESP32 provides dual-core processing at 240 MHz, Wi-Fi/BLE and enough ADC channels for the flex sensors, while the PCA9685 offloads PWM generation for up to sixteen servos. A dedicated 5 V/2 A regulator supplies the servos, and 100 nF / 220 µF capacitors suppress transients during simultaneous direction reversals.</p>
+
+<p><br /></p>
+
+<table>
+  <thead>
+    <tr><th>Component</th><th>Role</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>ESP32</td><td>ADC sampling, control loop, Wi-Fi telemetry (≈US$5)</td></tr>
+    <tr><td>PCA9685</td><td>16-channel, 12-bit PWM over I²C; offloads servo pulse generation</td></tr>
+    <tr><td>MG90S servo ×5</td><td>1.8–2.2 kg-cm metal-gear micro servo; one per finger</td></tr>
+    <tr><td>Flex sensor ×5</td><td>Passive resistive bend sensing via a 10 kΩ divider</td></tr>
+    <tr><td>3D-printed PLA frame</td><td>Modular per-finger assembly, palm base and wrist strap</td></tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<h2 id="fabrication">3D-printed structure</h2>
+
+<p>The frame was printed with FDM using 0.2 mm layers, 20–30% cubic infill, a 210 °C nozzle and a 60 °C bed in 1.75 mm PLA. Parts were oriented so that the layer plane was perpendicular to the dominant bending axis, improving inter-layer shear strength at the revolute joints. The assembly has five finger modules, a palm base and an integrated wrist strap; each finger uses a rocker–link mechanism that produces a coupled MCP–PIP–DIP flexion arc from a single servo input.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/hand-skeleton.jpg" alt="Fabricated 3D-printed hand skeleton" /></p>
+<center><h6>Fig. 3. Fabricated 3D-printed hand skeleton with all five finger modules, palm base and wrist strap.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/breadboard-setup.png" alt="Breadboard hardware setup" /></p>
+<center><h6>Fig. 4. Breadboard prototype integrating the ESP32, PCA9685, MG90S servos and flex sensors.</h6></center>
+
+<p><br /></p>
+
+<h2 id="servo-replacement">Choosing the actuator: MG996R → MG90S</h2>
+
+<p>The original design specified the MG996R for its high stall torque, but once the hand was assembled the motor proved impractical: at roughly 55 g each, five units put about 275 g at the palm, causing wrist fatigue within minutes, and the bulky housings could not be recessed into the palm base. The team switched to the MG90S, accepting roughly one-fifth of the stall torque in exchange for a four-fold mass reduction (≈275 g → ≈67 g), twice the speed and a much smaller footprint.</p>
+
+<p><br /></p>
+
+<table>
+  <thead>
+    <tr><th>Parameter</th><th>MG996R</th><th>MG90S</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Type</td><td>Standard / high-torque</td><td>Micro servo</td></tr>
+    <tr><td>Operating voltage</td><td>4.8–6.6 V</td><td>4.8–6.0 V</td></tr>
+    <tr><td>Maximum torque</td><td>≈9.4–11 kg-cm</td><td>≈1.8–2.2 kg-cm</td></tr>
+    <tr><td>Speed</td><td>0.15–0.19 s/60°</td><td>0.08–0.10 s/60°</td></tr>
+    <tr><td>Weight</td><td>≈55 g</td><td>≈13.4 g</td></tr>
+    <tr><td>Gear material</td><td>Metal</td><td>Metal</td></tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<p>The reduced torque is still sufficient: passive finger-flexion resistance in chronic stroke survivors is typically 0.3–1.2 N·m at the MCP joint, and with the linkage’s roughly 4:1 mechanical advantage the required servo torque is on the order of 0.4–1.5 kg-cm — comfortably inside the MG90S envelope.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/servo-comparison.jpg" alt="MG996R versus MG90S servo comparison" /></p>
+<center><h6>Fig. 5. Side-by-side comparison of the originally specified MG996R (a) and the replacement MG90S (b).</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/servo-assembly.jpg" alt="Five MG90S servos mounted in the palm base" /></p>
+<center><h6>Fig. 6. Five MG90S servos mounted in the palm base, one per finger, with a single 6-pin JST harness.</h6></center>
+
+<p><br /></p>
+
+<h2 id="ros-simulation">ROS 2 simulation</h2>
+
+<p>Before closing the loop on hardware, the kinematic model was validated in simulation. A URDF describes each finger as a serial chain of three revolute joints (MCP, PIP, DIP) connected by links matching the printed CAD geometry. The ROS 2 <code>joint_state_publisher</code> and <code>robot_state_publisher</code> nodes broadcast joint angles and compute forward kinematics, and RViz visualises the result in real time from GUI sliders or an external trajectory source.</p>
+
+<p><br /></p>
+
+<p>The simulation confirms that commanding the five servo angles together produces a coordinated flexion–extension cycle that matches the intended curl trajectory. It also exposed a minor kinematic singularity at the proximal interphalangeal joint when the MCP angle exceeds 75°, which has been addressed in the next CAD iteration.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/rviz-simulation.png" alt="RViz visualization of the exoskeleton kinematic model" /></p>
+<center><h6>Fig. 7. RViz visualisation of the exoskeleton kinematic model executing a coordinated flexion trajectory.</h6></center>
+
+<p><br /></p>
+
+<p>The repository contains the URDF, STL meshes, ROS 2 launch files, the ESP32 WebUI sketch and the Python bridge that maps <code>/joint_states</code> to the five servo channels.</p>
+
+<p><br /></p>
+
+<h1 id="limitations">Current limitations</h1>
+
+<ul>
+  <li><strong>Open-loop control.</strong> There is no position or force feedback yet, which is a safety concern for patients with hypertonicity.</li>
+  <li><strong>Coupled finger curl.</strong> One actuator per finger can only produce a single coupled trajectory, not independent MCP/PIP/DIP training.</li>
+  <li><strong>Donor glove required.</strong> The flex-sensor input assumes a relatively healthy contralateral hand, limiting use for severe bilateral impairment.</li>
+  <li><strong>PLA durability.</strong> PLA is brittle under impact and may crack if the user forcefully resists the device; PETG or nylon–carbon-fibre should be evaluated.</li>
+  <li><strong>Breadboard prototype.</strong> The current wiring is functional but not mechanically robust; a custom perfboard is planned.</li>
+</ul>
+
+<p><br /></p>
+
+<h1 id="next-steps">Next steps</h1>
+
+<p>The immediate plan is to tune the MG90S position controllers, calibrate the flex-sensor voltage dividers against known finger-bend angles, and move the electronics to a custom perfboard. After that comes a closed-loop PID controller that tracks the flex-sensor reference trajectory, a current-sense circuit for indirect force estimation, a pilot usability study, and — after ethics approval — evaluation on chronic stroke survivors using the Fugl–Meyer Assessment. A Wi-Fi therapist dashboard and an IMU module for tremor compensation are also planned.</p>
+
+<p><br /></p>
+
+<h1 id="report">Report &amp; code</h1>
+
+<p>Co-authored with <strong>Bishwajit Paul</strong> (Group 5, MTE, KUET). The full written report and all source files are available:</p>
+
+<ul>
+  <li><a href="/assets/docs/exoskeleton-report.pdf" target="_blank" rel="noopener noreferrer"><u>Download the full report (PDF)</u></a></li>
+  <li><a href="https://github.com/rahat728/exoskeleton" target="_blank" rel="noopener noreferrer"><u>Source code, URDF, meshes and ESP32 firmware</u></a></li>
+</ul>
+
+<p><br /></p>
+
+<div class="project-note">
+  <h3>Project status — what is still pending</h3>
+  <p>This is an active, in-progress prototype. The following items are not available yet and will be added as the project advances:</p>
+  <ul>
+    <li><strong>Demo video</strong> — a clip of the assembled device performing a full flexion–extension cycle.</li>
+    <li><strong>Flex-sensor calibration</strong> — the measured sensor-to-bend-angle mapping and validation data.</li>
+    <li><strong>Closed-loop results</strong> — PID tracking performance and current-sense force estimates are still to come.</li>
+    <li><strong>Final integrated prototype</strong> — photos of the perfboard version and the fully assembled wearable.</li>
+    <li><strong>User testing</strong> — the pilot study and Fugl–Meyer evaluation have not started.</li>
+    <li><strong>Publication</strong> — no peer-reviewed paper or DOI yet; the current document is the project report.</li>
+  </ul>
+  <p>More material will be added as the next phase is completed.</p>
+</div>
+
+<p><br /><br /></p>`,
+  },
+  {
     slug: "6dof-pick-place",
     title: "6-DOF Vision-Guided Pick & Place Robot",
     github: "https://github.com/rahat728/6-dof-rm",
     tech: "YOLOv8, Computer Vision, Inverse Kinematics, ESP32, Python",
-    prev: null,
+    prev: { title: "Flex-Sensor Hand Exoskeleton", href: "/exoskeleton" },
     next: { title: "Quadruped Crowd Navigation", href: "/crowdnav" },
     content: `<p><strong>An affordable (~5500 BDT / ≈US$50) six-degree-of-freedom manipulator that uses a webcam and YOLOv8 to find objects and a regression-based inverse-kinematics solver to pick them up from arbitrary positions — no fixed coordinates, no manual intervention.</strong></p>
 

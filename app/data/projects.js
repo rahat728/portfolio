@@ -1,5 +1,13 @@
 export const projects = [
   {
+    slug: "exoskeleton",
+    title: "Flex-Sensor Hand Exoskeleton",
+    tags: "ROS 2, URDF, ESP32, 3D Printing",
+    image: "/assets/images/projects/exoskeleton/hand-skeleton.jpg",
+    alt: "Flex-Sensor Hand Exoskeleton",
+    href: "/exoskeleton",
+  },
+  {
     slug: "6dof-pick-place",
     title: "6-DOF Vision-Guided Pick & Place Robot",
     tags: "YOLOv8, Inverse Kinematics, ESP32",
