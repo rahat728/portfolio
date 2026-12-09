@@ -1,10 +1,206 @@
 export const projectPages = [
   {
+    slug: "6dof-pick-place",
+    title: "6-DOF Vision-Guided Pick & Place Robot",
+    github: "https://github.com/rahat728/6-dof-rm",
+    tech: "YOLOv8, Computer Vision, Inverse Kinematics, ESP32, Python",
+    prev: null,
+    next: { title: "Quadruped Crowd Navigation", href: "/crowdnav" },
+    content: `<p><strong>An affordable (~5500 BDT / ≈US$50) six-degree-of-freedom manipulator that uses a webcam and YOLOv8 to find objects and a regression-based inverse-kinematics solver to pick them up from arbitrary positions — no fixed coordinates, no manual intervention.</strong></p>
+
+<p><br /></p>
+
+<p>Conventional pick-and-place arms are programmed for fixed coordinates, so they cannot cope when a target is moved. This project replaces those fixed poses with a real-time vision pipeline: an overhead USB webcam captures the workspace, a custom YOLOv8 model detects the target bottle and returns its bounding-box centre, the pixel coordinates are mapped into the robot workspace, and a regression model predicts the six joint angles needed to reach the object. An ESP32 then drives six servo motors through a PCA9685 PWM driver to approach, grasp, transfer, and release the item.</p>
+
+<p><br /></p>
+
+<h1>At a glance</h1>
+
+<table>
+  <tbody>
+    <tr><th>Kinematic configuration</th><td>6-DOF serial manipulator, modelled with standard Denavit–Hartenberg parameters</td></tr>
+    <tr><th>Perception</th><td>Overhead USB webcam + custom YOLOv8 bottle detector</td></tr>
+    <tr><th>Inverse kinematics</th><td>Linear regression fitted to the analytical DH solution</td></tr>
+    <tr><th>Controller</th><td>ESP32 DevKit → PCA9685 (I²C) → six servo motors</td></tr>
+    <tr><th>Dataset</th><td>168 annotated bottle images (134 train / 17 validation / 17 test)</td></tr>
+    <tr><th>Pick-and-place success</th><td>89% — 89 successful trials out of 100</td></tr>
+    <tr><th>IK accuracy</th><td>Below 1° per joint versus the analytical solution</td></tr>
+    <tr><th>Component cost</th><td>≈5500 BDT (≈US$50)</td></tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<p>This work was co-authored with <strong>Hafizur Rahman</strong> and <strong>Md Shohanur Rahman</strong> in the Department of Mechatronics Engineering at KUET, and written up as the manuscript <em>“Vision-Guided Pick-and-Place Robotic Manipulator Using Regression-Based Inverse Kinematics,”</em> submitted to RAAICON.</p>
+
+<p><br /></p>
+
+<h1 id="system-overview">System overview</h1>
+
+<p>The system is built entirely from off-the-shelf parts: an ESP32 as the central controller, a PCA9685 16-channel PWM driver communicating over I²C, six high-torque servos for the base, shoulder, elbow, wrist and gripper, and a standard USB webcam for perception. Offloading the PWM generation to the PCA9685 keeps the microcontroller free to receive joint commands and coordinate the motion.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/components.jpg" alt="Hardware components used in the project" /></p>
+<center><h6>Fig. 1. Required components: ESP32 DevKit, servo motor, PCA9685 driver and USB webcam.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/layout.png" alt="Manipulator working layout" /></p>
+<center><h6>Fig. 2. Manipulator working layout with the overhead camera observing the workspace.</h6></center>
+
+<p><br /></p>
+
+<h2 id="vision-pipeline">Vision pipeline</h2>
+
+<p>The webcam continuously streams 2D images of the workspace to a Python process running YOLOv8. The detector returns the bottle’s bounding box, whose centre gives the pixel coordinates of the target. Those image coordinates are then transformed into the robot workspace to estimate a Cartesian target position \\((x, y, z)\\), which is passed to the inverse-kinematics module. The complete image-to-placement workflow is shown below.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/workflow.png" alt="Complete system workflow" /></p>
+<center><h6>Fig. 3. Complete system workflow from image capture to object placement.</h6></center>
+
+<p><br /></p>
+
+<p>The detector was trained on 168 images captured with the same camera and workspace used at deployment, so the appearance, scale and lighting closely match inference conditions. Images were collected from independent bottle placements and split into 134 training, 17 validation and 17 test images. The small dataset is the main statistical limitation of the work — the validation and test metrics should be read as indicative rather than population-level guarantees.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/dataset-split.png" alt="Dataset distribution" /></p>
+<center><h6>Fig. 4. Distribution of the bottle-image dataset across the training, validation and test subsets (134/17/17).</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/training-curves.png" alt="YOLOv8 training and validation curves" /></p>
+<center><h6>Fig. 5. Training and validation behaviour of the YOLOv8 bottle detector.</h6></center>
+
+<p><br /></p>
+
+<h2 id="inverse-kinematics">Inverse kinematics</h2>
+
+<p>Forward kinematics is modelled with homogeneous DH transforms, and the base-to-end-effector transform is the product of the six individual joint transforms:</p>
+
+\\[ T_0^6 = \\prod_{i=1}^{6} {}^{i-1}T_i(\\theta_i) \\]
+
+<p>Rather than solving the inverse analytically at run time, a linear regression model is trained directly on the analytical DH mapping to approximate the joint angles \\(\\hat{\\theta}\\) from the vision-derived target position:</p>
+
+\\[ \\hat{\\theta} = f(x, y, z) \\]
+
+<p>This keeps inference cheap enough for the embedded real-time loop while staying within 1° per joint of the exact solution. Compared with iterative numerical solvers it is initialization-free, and compared with neural-network IK it needs only a small, cheaply generated training set.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/ik-validation.png" alt="Regression-predicted versus analytical joint angles" /></p>
+<center><h6>Fig. 6. Regression-predicted joint angles closely tracking the analytical DH solution.</h6></center>
+
+<p><br /></p>
+
+<h2 id="pick-and-place">Pick and place</h2>
+
+<p>During each cycle the arm approaches the computed pose, grasps the bottle, follows a smooth planned trajectory to the destination, and releases it without any human interaction in the workspace.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/detection.jpg" alt="Object detection" /></p>
+<center><h6>Fig. 7. The bottle is detected and its centre coordinate is displayed.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/pickup.jpg" alt="Object pickup" /></p>
+<center><h6>Fig. 8. The manipulator grasps the detected bottle.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/trajectory.jpg" alt="Trajectory following" /></p>
+<center><h6>Fig. 9. Following the planned trajectory.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/placement.jpg" alt="Object placement" /></p>
+<center><h6>Fig. 10. Releasing the object at the fixed destination.</h6></center>
+
+<p><br /></p>
+
+<h1 id="results">Results</h1>
+
+<p>Across 100 continuous physical trials — each scored successful only if the bottle was picked, transported and released at the destination without manual intervention — the system completed <strong>89 trials successfully (89%)</strong>. The dominant failure modes were mechanical rather than perceptual: gripper misalignment or slip during transfer, servo backlash, and occasional bottle tipping during gripper closure.</p>
+
+<p><br /></p>
+
+<table>
+  <thead>
+    <tr><th>Failure mode</th><th>Stage</th><th>Trials</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Gripper misalignment / slip during transfer</td><td>Grasp–transfer</td><td>4</td></tr>
+    <tr><td>Joint backlash / mechanical drift (servos)</td><td>Approach–grasp</td><td>3</td></tr>
+    <tr><td>Localization drift near workspace boundary</td><td>Detection–localization</td><td>2</td></tr>
+    <tr><td>Bottle tipping during gripper closure</td><td>Grasp</td><td>2</td></tr>
+    <tr><th>Total</th><td>—</td><th>11</th></tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<p>The retained detector achieved the following validation results. Because the validation and test subsets contain only 17 images each, these numbers carry non-negligible sampling error and are best treated as indicative estimates.</p>
+
+<p><br /></p>
+
+<table>
+  <thead>
+    <tr><th>Metric</th><th>Validation result</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Precision</td><td>0.872</td></tr>
+    <tr><td>Recall</td><td>0.750</td></tr>
+    <tr><td>F1-score</td><td>0.806</td></tr>
+    <tr><td>mAP@0.5</td><td>0.690</td></tr>
+    <tr><td>mAP@0.5:0.95</td><td>0.661</td></tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/6dof/confusion-matrix.png" alt="Confusion matrix of the bottle detector" /></p>
+<center><h6>Fig. 11. Confusion matrix of the bottle detector.</h6></center>
+
+<p><br /></p>
+
+<h1 id="limitations">Limitations &amp; next steps</h1>
+
+<ul>
+  <li><strong>Small dataset.</strong> 17 validation and 17 test images make the detection metrics statistically weak; a larger, independently annotated dataset is the highest-value improvement.</li>
+  <li><strong>Grasp reliability.</strong> Most residual failures come from the mechanical gripper and servo backlash, not from perception or kinematics. A better gripper design and closed-loop joint feedback would help.</li>
+  <li><strong>Lighting sensitivity.</strong> Trials were run under nominally constant indoor illumination, so robustness to changing light is still untested.</li>
+  <li><strong>Irregular objects.</strong> Grasp precision drops for objects that are not bottle-shaped.</li>
+  <li><strong>Trajectory planning.</strong> The current path does not yet include smooth trajectory planning or dynamic obstacle avoidance.</li>
+</ul>
+
+<p><br /></p>
+
+<div class="project-note">
+  <h3>Project status — what is still pending</h3>
+  <p>This page is built from the conference manuscript, which is currently the only material in the repository. The following items would make the project page complete:</p>
+  <ul>
+    <li><strong>Demo video</strong> — a short clip of a full pick-and-place cycle (or a few trials) is not available yet.</li>
+    <li><strong>Source code</strong> — the ESP32/Arduino firmware, the Python YOLOv8 + IK scripts, and the camera-to-robot calibration files are not published. The original files are being tracked down; if they cannot be recovered, this part will be rebuilt.</li>
+    <li><strong>Dataset &amp; trained model</strong> — the 168 annotated images and the trained YOLOv8 weights (<code>.pt</code>) are not public.</li>
+    <li><strong>Publication</strong> — the RAAICON submission was not accepted, so there is no DOI or official publication link yet. The manuscript can be revised for another venue.</li>
+    <li><strong>Role &amp; contribution</strong> — a short description of my specific contribution to the project still needs to be added.</li>
+    <li><strong>High-resolution photos</strong> — the current figures were extracted from the paper at low resolution; a proper hero photo and gallery would look sharper.</li>
+    <li><strong>README &amp; wiring guide</strong> — a bill of materials, wiring diagram and calibration steps would help anyone reproduce the build.</li>
+  </ul>
+  <p>Have any of these? Send them over and this page can be updated.</p>
+</div>
+
+<p><br /><br /></p>`,
+  },
+  {
     slug: "crowdnav",
     title: "Quadruped Crowd Navigation",
     github: "https://github.com/katie-hughes/brne_social_nav",
     tech: "ROS 2, C++, Optimal Control",
-    prev: null,
+    prev: { title: "6-DOF Vision-Guided Pick & Place Robot", href: "/6dof-pick-place" },
     next: {"title": "Low Level Quadruped Gait", "href": "/unitree"},
     content: "<p>For my capstone project for my MS in Robotics degree at Northwestern University, I implemented the Bayes Rule Nash Equilibrium (BRNE) algorithm onto a Unitree Go1 robot using ROS 2. This allowed the robot to efficiently navigate through large crowds of people without collisions.</p>\n\n<p><br /></p>\n\n<div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/AT1-DU1vktA\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n\n<p><br /></p>\n\n<h1 id=\"brne-algorithm\">BRNE Algorithm</h1>\n\n<p>The BRNE algorithm was developed by Muchen Sun, my mentor for this project. The core idea of this algorithm is to model the strategy of each agent in the distribution space rather than a discrete path. A simple Bayesian update scheme to the distributions of each agent is guaranteed to converge to a global <a href=\"https://en.wikipedia.org/wiki/Nash_equilibrium\" target=\"_blank\"><u>Nash equilibrium</u></a> – where each agent has an optimal path, and no strategy that any of the agents can take can improve their own trajectory.</p>\n\n<p><br /></p>\n\n<p>The BRNE algorithm produces trajectories that minimize a cost function of the following form:</p>\n\n\\[a_3 \\cdot \\left(2 - \\frac{2}{1 + \\exp\\left(-a_1 \\cdot d^{a_2}\\right)} \\right)\\]\n\n<p>Where \\(d\\) is the distance between two agents, and \\(a_1\\), \\(a_2\\), and \\(a_3\\) are parameters that adjust how close the agents are willing to come to each other during their trajectory. This function can be thought of as the “risk” of this trajectory point.</p>\n\n<p><img src=\"/assets/images/projects/crowdnav/costs.gif\" alt=\"Description\" /></p>\n<center><h6>Visualization of the cost function for the BRNE algorithm.</h6></center>\n\n<p><br /></p>\n\n<p>The first step in this algorithm is to generate trajectory samples for all agents. After this, the maximum cost for all trajectory samples between all pairs of agents is computed, which quantifies how “risky” each of these trajectories are. Finally, there is an iterative Bayesian update process which assigns a weight to every agents’ possible trajectories. The optimal trajectory for each agent is the weighted sum of these samples. A simple example with two agents is outlined below.</p>\n\n<p><br /></p>\n\n<p><img src=\"/assets/images/projects/crowdnav/BRNE-visualization.png\" alt=\"Description\" /></p>\n<center><h6>In this example, two agents are in a hallway. The blue agent wants to walk to the right and the orange agent wants to walk to the left, and their nominal desired paths if no other agents were present are described by the dotted line. The left panel shows the randomly generated trajectory samples for each agent, and the right panel shows the optimal trajectories after 10 Bayesian updates. This also includes a final collision check to ensure that the samples that go out of the hallway's bounds are not considered. </h6></center>\n\n<p><br /></p>\n\n<p>There are a few add-ons for controlling a robot in practice. Every iteration, the algorithm should receive the most up to date pedestrian data as well as robot location. It uses this to generate a set number of trajectory samples for each pedestrian using a Gaussian process parameterized by the agent’s intent and flexibility – which are also tunable parameters. The robot is modeled as a differential drive system and its samples are generated in the control space of linear and angular velocity. After the BRNE optimization, the controls that lead to the optimal robot path are published. BRNE’s updates to the trajectory plan should occur at a goal rate of 10 Hz.</p>\n\n<p><br /></p>\n\n<p><img src=\"/assets/images/projects/crowdnav/traj_samples_orig.png\" alt=\"Description\" /></p>\n<center><h6>Comparing trajectories of the robot and a pedestrian which are heading towards each other. 196 samples were generated, each simulating 25 timesteps of the trajectory. </h6></center>\n\n<p><br /></p>\n\n<h2 id=\"c-and-ros-2-development\">C++ and ROS 2 Development</h2>\n\n<p>My contribution to this algorithm has involved converting existing code from Python to C++ and optimizing some matrix calculations. The <a href=\"https://github.com/katie-hughes/brne_social_nav/blob/main/brne_py/brne_py/brne.py\" target=\"_blank\"><u>Python version</u></a> of this algorithm uses <a href=\"https://numba.pydata.org/\" target=\"_blank\"><u>Numba</u></a> for optimization. This has successfully worked in field tests, but requires around 20 seconds every time running to compile. Additionally, through stress tests, I found that the runtime blows up when the algorithm considers more than 4 agents (including the robot) – see below.</p>\n\n<p><br /></p>\n\n<p>My <a href=\"https://github.com/katie-hughes/brne_social_nav/tree/main/brnelib\" target=\"_blank\"><u>C++ BRNE Library</u></a> uses <a href=\"https://arma.sourceforge.net/\" target=\"_blank\"><u>Armadillo</u></a> for matrix operations and <a href=\"https://www.openmp.org/\" target=\"_blank\"><u>OpenMP</u></a> for parallelization. I was also able to reduce the number of loops in a few core functions by using Armadillo to apply the same operation to all elements of a matrix, as well as exploing the symmetry of the cost function between each pair of agents to reduce the number of matrix operations needed during its calculation. The resulting speed is marginally faster than Python for small numbers of pedestrians, does not blow up at 5 agents, and even scales more efficiently if more agents need to be considered in the future. I also created some unit tests in order to confirm the numeric accuracy of the algorithm if more optimizations are added.</p>\n\n<p><img src=\"/assets/images/projects/crowdnav/brne_speed_errorbar_cutoff8.png\" alt=\"Description\" /></p>\n<center><h6>These times were generated running the appropriate BRNE ROS node in simulation using 196 samples per agent and 25 timesteps per sampled trajectory. The scatterplot points are the average computation time and the errorbars are the standard deviation over 100 timer iterations. </h6></center>\n\n<p>In addition, I created a ROS 2 C++ package to wrap around this library. When given pedestrian data and robot odometry information, it will use BRNE optimization to publish the optimal trajectory at 10 Hz. Before I started to incorporate real pedestrian and odometry data, I created a simulation to test the runtime and performance of the algorithm with both static and moving pedestrian locations – shown below.</p>\n\n<p><br /></p>\n\n<div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/n0jFrcrVtVI\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n\n<p><br /></p>\n\n<h1 id=\"system-design\">System Design</h1>\n\n<p>As the BRNE trajectory updates should be published at 10 Hz, the perception data (robot odometry and pedestrian positions/velocities) needs to be published faster than this baseline. The biggest challenge with this project was figuring out the best way to obtain the necessary perception information at the necessary update rate.</p>\n\n<p><img src=\"/assets/images/projects/crowdnav/SystemDesignBase2.png\" alt=\"Description\" /></p>\n<center><h6>Base Level System Design. I am using the control node in the \n<a href=\"https://github.com/ngmor/unitree_nav\" target=\"_blank\"><u>unitree_nav package</u></a> to process the commanded robot velocity from the trajectory plan into high level Unitree SDK commands. </h6></center>\n\n<p>As a baseline, I needed to run ROS 2 nodes both on my computer and on the onboard Jetson devices inside the robot. Alongside Matthew Elwin, I set up the Wifi hotspot on the Unitree’s Raspberry Pi to behave as a bridge between WiFi and Ethernet. This allowed me to run ROS 2 nodes on any device in this network and made the system truly wireless.</p>\n\n<h2 id=\"final-system-design-orin-nano--zed-2i\">Final System Design: Orin Nano + ZED 2i</h2>\n<p>The current system uses a Jetson Orin Nano board and ZED 2i camera mounted onto the robot to handle the perception updates. The ZED camera provides <a href=\"https://www.stereolabs.com/docs/positional-tracking/\" target=\"_blank\"><u>robust visual odometry</u></a> and has built in ML models that are capable of <a href=\"https://www.stereolabs.com/docs/object-detection/\" target=\"_blank\"><u>3D object tracking</u></a> – including pedestrian tracking. The Orin Nano has CUDA and a strong enough GPU to handle the requirements of the ZED SDK. As NVIDIA only supports up to Ubuntu 20.04 for the Orin Nano, and all of my other devices in my network are running 22.04 and ROS 2 Humble, I am using  <a href=\"https://nvidia-isaac-ros.github.io/getting_started/isaac_ros_buildfarm_cdn.html\" target=\"_blank\"><u>Isaac ROS</u></a> (a 20.04, GPU-powered version of Humble) to ensure that all topics can still be seen throughout the network. Additionally, I created a custom power cable with a DC-DC converter to power the Orin Nano at the appropriate voltage from the battery inside of the Go1 (thanks to Davin Landry for the help!).</p>\n\n<p><br /></p>\n\n<p>The core BRNE algorithm executes on my external computer as the Orin Nano does not have good enough CPU for the trajectory optimization calculations. In the future, it might be possible to use CUDA to optimize the performance of the algorithm to this device, and once again have everything onboard.</p>\n\n<p><img src=\"/assets/images/projects/crowdnav/OrinNanoDesign3.png\" alt=\"Description\" /></p>\n<center><h6>System design with an onboard Orin Nano (thanks to David Dorf for designing and printing the Orin/ZED mount!)</h6></center>\n\n<p>I went through two previous system designs before settling on this one. Check out some more details on what these systems looked like and why I didn’t continue with them below.</p>\n<details>\n  <summary><b>Previous System Designs</b></summary>\n\n  <h2>Iteration 1: All Unitree Hardware</h2>\n\n  <p>The first plan for the system design was to use the built in USB cameras to the Unitree as well as the RS-Helios-16P LiDAR module it came with to provide the perception data. The Unitree Go1 internally has two Jetson Nano boards (one in the head and one in the body) and one Jetson Xavier board (in the body). The Jetson Nano boards are connected to USB cameras that are in the head and the right and left of the body. The idea was to have the Jetson Nano boards running YOLO-based people detection models which would feed into the BRNE algorithm. If this could be running on both Jetson Nano boards, you could track people from the front as well as the side of the robot, which is a big advantage over using a single camera. The odometry would come from using <a href=\"https://github.com/ngmor/unitree_nav\" target=\"_blank\"><u>the unitree_nav package</u></a> on the onbard Jetson Xavier which uses ICP odometry. </p>\n\n  <br />\n\n  <img src=\"/assets/images/projects/crowdnav/LidarDesign2.png\" alt=\"Iteration1\" />\n  <center><h6>Proposed system design with onboard LiDAR and onboard Unitree USB cameras.</h6></center>\n\n  <p>There were a number of problems with this system. First, interacting with the Unitree cameras was very difficult. The cameras are unreadable by default, unlocked when you use the closed-source Unitree Camera SDK, and locked again when you stop using it. The Unitree camera SDK is also buggy and and has dependencies on very old versions of OpenCV, which makes it difficult to compile on a 22.04 system for use with ROS 2. For around three weeks, I tried to find a workaround that would allow me to read from their cameras using standard Linux tools -- check out <a href=\"https://katie-hughes.github.io/cameras/\" target=\"_blank\"><u>this post</u></a> for more information on my reverse engineering progress -- but ultimately found it too much of a time sink. </p>\n\n  <br />\n\n  <p>The main reason this system was not feasible was because the onboard Jetson boards on the Unitree were too slow. After setting up the LiDAR and running the nav2 stack on the Jetson Xavier, I only received odometry updates at 5 Hz. Mapping and localizing at the same time was not possible as if the robot moved too quickly, the map would not generate correctly, so I used pre-built maps of my testing environment made by manually teleoperating the robot very slowly. The need to have a map ahead of time also severely limited the deployability of this robot. Ultimately, I did not even attempt to deploy a people detection model on the Jetson Nanos, since if the more powerful Jetson Xavier could not compute relatively simple odometry updates quickly enough, there was no chance that a more complicated ML model on the Jetson Nano would be able to keep up with the speed requirements. </p>\n\n  <br />\n\n  <h2>Iteration 2: Laptop Mount + ZED 2i</h2>\n  <p>As pedestrian tracking and odometry updates from the onboard Unitree devices was not feasible, we moved to using a ZED 2i camera. The constraint of using the ZED is that it requires CUDA and a powerful GPU, which none of the onboard Jetson boards were able to provide. For this purpose, we mounted a System76 Adder WS laptop to the back of the Unitree so that it could process the perception information. Since the BRNE algorithm is CPU intensive while ZED processing is GPU intensive, it is possible to run essentially the entire system on this mounted laptop. </p>\n\n  <img src=\"/assets/images/projects/crowdnav/LaptopMountDesign.png\" alt=\"Iteration2\" />\n  <center><h6>System design with an onboard laptop (thanks to Davin Landry and David Dorf for designing and printing the laptop mount!)</h6></center>\n\n  <p>While this performs all of the relevant computation onboard, there are some downsides to this approach. First, it was difficult to design a mount that securely held the laptop on the back of the robot. The robot had trouble with agile movements and was more prone to falling over from imbalance. With all of the extra weight, the motors also overheated faster, and devices onboard the robot tended to fail sooner (namely the Raspberry Pi provided WIFI hotspot).</p>\n\n</details>\n\n<p><br /></p>\n\n<h2 id=\"additional-visual-processing\">Additional Visual Processing</h2>\n\n<p>The BRNE algorithm needs the position and velocity of nearby pedestrians. While the ZED camera is very robust at tracking pedestrian position, its velocity estimate is not very consistent. We found it was a better estimate to do a simple frame-to-frame velocity calculation by comparing the location of each pedestrian in subsequent frames and dividing by the time difference between the updates. This is also run on the Orin Nano and results are shown below. While this approach is still not perfect, it is significantly smoother than using the raw message data.</p>\n\n<p><br /></p>\n\n<p><img src=\"/assets/images/projects/crowdnav/f2f.gif\" alt=\"Description\" /></p>\n<center><h6>Result of pedestrian position tracking from the ZED camera and my custom frame-to-frame velocity estimation. </h6></center>\n\n<p>I created a custom <code class=\"language-plaintext highlighter-rouge\">Pedestrian</code> message type that was more concise than the ZED topic, containing only position, velocity, ID, and timestamp. As the pedestrians are detected relative to the ZED frame, I broadcasted their location using <code class=\"language-plaintext highlighter-rouge\">tf</code> in order to convert them into the world frame. I also created an additional <code class=\"language-plaintext highlighter-rouge\">tf</code> frame to connect the location of the ZED camera frame (and the origin of the ZED’s odometry) to be statically offset from the center of the robot, creating a new odometry topic with the same offset. This allows me to generate the optimal controls with respect to the location of the center of the robot.</p>\n\n<p><br /></p>\n\n<h1 id=\"results\">Results</h1>\n\n<p>I’ve created a stable platform that is available to run more experiments on social navigation in the future. We’ve verified that this robot can successfully operate in crowded spaces and has a high level of reactiveness to pedestrians. Having the ability to test features of this algorithm on a physical robot with real people will help improve the functionality of BRNE in the future. Additionally, my simulation framework is an easy way to test tuning parameters and characterizing the runtime. Below is a compilation of many of my final tests, where we tried to put the system under as much stress as possible to understand its limitations.</p>\n\n<div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/vRVslGmfSYQ\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n\n<p><br /></p>\n\n<h1 id=\"future-work\">Future Work</h1>\n\n<p>There are a lot of ways that the system I’ve made could be added to or improved on, and I am really excited to see how it evolves in the future! Below I’ve listed a few of my ideas for new work.</p>\n\n<ul>\n  <li>Run the BRNE algorithm onboard the Orin Nano, or another mounted device such as the more powerful Orin AGX.</li>\n  <li>Adjust the robot’s sampling. Currently, the robot is modeled as a simple differential drive system and the samples are generated over a space of linear velocity and angular velocity. However, the Unitree robot is omnidirectional, and the controls can consist of \\(v_x\\), \\(v_y\\), and \\(v_\\theta\\). It also may be beneficial to consider controls that can vary over the planning horizon as opposed to only considering constant linear and angular velocity.</li>\n  <li>The pedestrian velocity estimation could be smoothed out by using a filter, although it’s unclear how much of an effect this would have on the resulting trajectories.</li>\n  <li>Visual odometry from the ZED was pretty robust, but drifts when people are very close to the camera. If this system is to be used in even denser crowds, a better odometry solution is needed.</li>\n  <li>One of the biggest problems the robot had during testing was walking outside the predefined bounds of the space. As a related point, the BRNE algorithm currently has no way of recognizing non-pedestrian obstacles. Considering static obstacles as “agents” with zero velocity would make this a general purpose planner, although this would require a huge re-work to both the algorithm and the visual processing.</li>\n</ul>\n\n<p><br /></p>\n\n<h1 id=\"references\">References</h1>\n<ul>\n  <li>Muchen Sun, Francesca Baldini, Peter Trautman, and Todd Murphey. ”<strong>Move Beyond Trajectories: Distribution Space Coupling for Crowd Navigation.</strong>” In <em>Robotics: Science and Systems (RSS)</em>. Virtual, 2021.\n    <ul>\n      <li><a href=\"https://www.roboticsproceedings.org/rss17/p053.pdf\" target=\"_blank\"><u>Link to PDF</u></a></li>\n    </ul>\n  </li>\n  <li>Muchen Sun, Francesca Baldini, Peter Trautman, and Todd Murphey. ”<strong>Mixed-Strategy Nash Equilibrium for Crowd Navigation</strong>.” <em>Under Review</em>. 2023.</li>\n</ul>\n\n<p><br /></p>\n<h1 id=\"acknowledgments\">Acknowledgments</h1>\n\n<p>Thank you to everyone who helped me through this project!</p>\n\n<ul>\n  <li><a href=\"https://muchen-sun.com/\" target=\"_blank\"><u>Muchen Sun</u></a></li>\n  <li><a href=\"https://murpheylab.github.io/\" target=\"_blank\"><u>Todd Murphey</u></a></li>\n  <li><a href=\"https://robotics.northwestern.edu/people/profiles/faculty/elwin-matt.html\" target=\"_blank\"><u>Matthew Elwin</u></a></li>\n  <li><a href=\"https://dlandry97.github.io/Davin_Landry/\" target=\"_blank\"><u>Davin Landry</u></a></li>\n  <li><a href=\"https://www.daviddorf.com/\" target=\"_blank\"><u>David Dorf</u></a></li>\n</ul>\n\n<p><br /></p>\n\n<details>\n  <summary><b>Video Archive</b></summary>\n  <div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/HHSMcfS-1u4\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n  <br />\n  <div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/ITsKZ7eEZUY\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n  <br />\n  <div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/kkvdkUThQ_E\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n  <br />\n  <div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/aoRcOXswA70\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n  <br />\n  <div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/rSiHWG69YVA\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n  <br />\n  <div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/B1oihg262rQ\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n  <br />\n  <div class=\"embed-container\">\n    <center>\n        <iframe src=\"https://www.youtube.com/embed/BboH0EfObbY\" width=\"700\" height=\"480\" frameborder=\"0\" allowfullscreen=\"\">\n        </iframe>\n    </center>\n  </div>\n</details>\n\n<p><br /><br /></p>",
   },

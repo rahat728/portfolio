@@ -1,5 +1,13 @@
 export const projects = [
   {
+    slug: "6dof-pick-place",
+    title: "6-DOF Vision-Guided Pick & Place Robot",
+    tags: "YOLOv8, Inverse Kinematics, ESP32",
+    image: "/assets/images/projects/6dof/pickup.jpg",
+    alt: "6-DOF Vision-Guided Pick & Place Robot",
+    href: "/6dof-pick-place",
+  },
+  {
     slug: "crowdnav",
     title: "Quadruped Crowd Navigation",
     tags: "ROS 2, C++, Optimal Control",
