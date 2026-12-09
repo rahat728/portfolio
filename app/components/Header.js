@@ -1,9 +1,11 @@
+import Link from "next/link";
+
 export default function Header() {
   return (
     <header className="header">
       <div className="container">
         <h1 className="logo">
-          <a href="/" title="Asifuzzaman Rahat">Asifuzzaman Rahat</a>
+          <Link href="/" title="Asifuzzaman Rahat">Asifuzzaman Rahat</Link>
         </h1>
         <nav className="nav" aria-label="Primary">
           <a

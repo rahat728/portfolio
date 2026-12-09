@@ -1,5 +1,6 @@
 import { Poppins, Lekton } from "next/font/google";
 import "./globals.css";
+import { withBasePath } from "./data/basePath";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -20,7 +21,7 @@ export const metadata = {
   description:
     "Portfolio of Asifuzzaman Rahat.",
   icons: {
-    icon: "/assets/favicon.png",
+    icon: withBasePath("/assets/favicon.png"),
   },
 };
 

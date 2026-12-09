@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProjectNav from "../components/ProjectNav";
 import { projectPages, getProjectBySlug } from "../data/projectPages";
+import { prefixContentPaths } from "../data/basePath";
 
 export function generateStaticParams() {
   return projectPages.map((p) => ({ slug: p.slug }));
@@ -23,6 +24,7 @@ export default function ProjectPage({ params }) {
   if (!project) notFound();
 
   const needsMathJax = /\\\(|\\\[|\$\$|\\begin\{/.test(project.content);
+  const content = prefixContentPaths(project.content);
 
   return (
     <>
@@ -43,7 +45,7 @@ export default function ProjectPage({ params }) {
             <span className="h2">Project</span>
             <div
               className="project-body"
-              dangerouslySetInnerHTML={{ __html: project.content }}
+              dangerouslySetInnerHTML={{ __html: content }}
             />
           </div>
         </section>
