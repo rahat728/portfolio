@@ -33,7 +33,7 @@ export default function Footer() {
             </li>
             <li>
               <a
-                href="https://github.com/katie-hughes"
+                href="https://github.com/rahat728"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Github"

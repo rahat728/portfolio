@@ -25,7 +25,7 @@ export default function Header() {
             LinkedIn
           </a>
           <a
-            href="https://github.com/katie-hughes"
+            href="https://github.com/rahat728"
             target="_blank"
             rel="noopener noreferrer"
             title="Github"
