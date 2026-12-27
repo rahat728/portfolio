@@ -112,19 +112,13 @@ export const projectPages = [
 
 <p><br /></p>
 
-<p><img src="/assets/images/projects/exoskeleton/printed-skeleton-base.jpg" alt="3D printed hand skeleton with base" /></p>
-<p><img src="/assets/images/projects/exoskeleton/printed-skeleton-nobase.jpg" alt="3D printed hand skeleton without base" /></p>
-<center><h6>Figs. 11–12. 3D-printed PLA hand skeleton (with and without base) used for per-finger characterization before final assembly.</h6></center>
-
-<p><br /></p>
-
 <p><img src="/assets/images/projects/exoskeleton/hand-skeleton.jpg" alt="Fabricated 3D-printed hand skeleton" /></p>
-<center><h6>Fig. 13. Fabricated 3D-printed hand skeleton with all five finger modules, palm base and wrist strap.</h6></center>
+<center><h6>Fig. 11. Fabricated 3D-printed hand skeleton with all five finger modules, palm base and wrist strap.</h6></center>
 
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/breadboard-setup.png" alt="Breadboard hardware setup" /></p>
-<center><h6>Fig. 14. Breadboard prototype integrating the ESP32, PCA9685, MG90S servos and flex sensors.</h6></center>
+<center><h6>Fig. 12. Breadboard prototype integrating the ESP32, PCA9685, MG90S servos and flex sensors.</h6></center>
 
 <p><br /></p>
 
@@ -155,12 +149,12 @@ export const projectPages = [
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/servo-comparison.jpg" alt="MG996R versus MG90S servo comparison" /></p>
-<center><h6>Fig. 15. Side-by-side comparison of the originally specified MG996R (a) and the replacement MG90S (b).</h6></center>
+<center><h6>Fig. 13. Side-by-side comparison of the originally specified MG996R (a) and the replacement MG90S (b).</h6></center>
 
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/servo-assembly.jpg" alt="Five MG90S servos mounted in the palm base" /></p>
-<center><h6>Fig. 16. Five MG90S servos mounted in the palm base, one per finger, with a single 6-pin JST harness.</h6></center>
+<center><h6>Fig. 14. Five MG90S servos mounted in the palm base, one per finger, with a single 6-pin JST harness.</h6></center>
 
 <p><br /></p>
 
@@ -175,7 +169,7 @@ export const projectPages = [
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/rviz-simulation.png" alt="RViz visualization of the exoskeleton kinematic model" /></p>
-<center><h6>Fig. 17. RViz visualisation of the exoskeleton kinematic model executing a coordinated flexion trajectory.</h6></center>
+<center><h6>Fig. 15. RViz visualisation of the exoskeleton kinematic model executing a coordinated flexion trajectory.</h6></center>
 
 <p><br /></p>
 
@@ -210,7 +204,7 @@ export const projectPages = [
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/fig10-bend-vs-resistance.png" alt="Bend percentage versus flex resistance with linear fit" /></p>
-<center><h6>Fig. 18. Bend percentage versus flex resistance with the linear fit used for calibration.</h6></center>
+<center><h6>Fig. 16. Bend percentage versus flex resistance with the linear fit used for calibration.</h6></center>
 
 <p><br /></p>
 
@@ -218,21 +212,21 @@ export const projectPages = [
 <p><img src="/assets/images/projects/exoskeleton/fig12-sensor-voltage.png" alt="Sensor output voltage" /></p>
 <p><img src="/assets/images/projects/exoskeleton/fig13-bend-samples.png" alt="Bend level of each recorded sample" /></p>
 <p><img src="/assets/images/projects/exoskeleton/fig14-resistance-bend.png" alt="Flex resistance and bend percentage per sample" /></p>
-<center><h6>Figs. 19–22. ADC value, output voltage, bend level, flex resistance and bend percentage across the 15 recorded samples.</h6></center>
+<center><h6>Figs. 17–20. ADC value, output voltage, bend level, flex resistance and bend percentage across the 15 recorded samples.</h6></center>
 
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/fig15-response-time.png" alt="Response time per trial and response distribution" /></p>
-<center><h6>Fig. 23. Response time per trial (left) and distribution (right) — index finger, 12 trials, mean ≈176 ms.</h6></center>
+<center><h6>Fig. 21. Response time per trial (left) and distribution (right) — index finger, 12 trials, mean ≈176 ms.</h6></center>
 
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/fig16-step-response.png" alt="Step response of the flex sensor to a 100 degree command" /></p>
-<center><h6>Fig. 24. Flex-sensor step response to a commanded angle of 100°, beyond the 0–600 Ω characterization range.</h6></center>
+<center><h6>Fig. 22. Flex-sensor step response to a commanded angle of 100°, beyond the 0–600 Ω characterization range.</h6></center>
 
 <p><br /></p>
 
-<p><strong>What these results do and do not show:</strong> the linear fit in Fig. 18 is an internal consistency check (both quantities derive from the same ADC reading), not an accuracy result. Tracking accuracy (RMSE/MAE between commanded servo angle and measured finger flexion), fingertip force, sensor-driven leader-follower control and tests on stroke patients have <em>not</em> been evaluated, and response time was measured on one finger only. Two mechanical issues also appeared during testing: some screws loosened under servo vibration, adding play in the linkage, and some printed PLA parts bent under load.</p>
+<p><strong>What these results do and do not show:</strong> the linear fit in Fig. 16 is an internal consistency check (both quantities derive from the same ADC reading), not an accuracy result. Tracking accuracy (RMSE/MAE between commanded servo angle and measured finger flexion), fingertip force, sensor-driven leader-follower control and tests on stroke patients have <em>not</em> been evaluated, and response time was measured on one finger only. Two mechanical issues also appeared during testing: some screws loosened under servo vibration, adding play in the linkage, and some printed PLA parts bent under load.</p>
 
 <p><br /></p>
 
