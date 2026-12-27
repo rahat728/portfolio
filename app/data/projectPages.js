@@ -103,9 +103,15 @@ export const projectPages = [
 
 <p><br /></p>
 
-<p><img src="/assets/images/projects/exoskeleton/cad-complete-view-1.jpg" alt="Complete CAD design view (page 18)" /></p>
-<p><img src="/assets/images/projects/exoskeleton/cad-complete-view-2.jpg" alt="Complete CAD design view (page 18)" /></p>
-<p><img src="/assets/images/projects/exoskeleton/cad-complete-view-3.jpg" alt="Complete CAD design view (page 18)" /></p>
+<div class="project-fig-grid">
+  <div class="project-fig-grid-main">
+    <img src="/assets/images/projects/exoskeleton/cad-complete-view-3.jpg" alt="Complete CAD design view (page 18, large view)" />
+  </div>
+  <div class="project-fig-grid-side">
+    <img src="/assets/images/projects/exoskeleton/cad-complete-view-1.jpg" alt="Complete CAD design view (page 18, top view)" />
+    <img src="/assets/images/projects/exoskeleton/cad-complete-view-2.jpg" alt="Complete CAD design view (page 18, bottom view)" />
+  </div>
+</div>
 <center><h6>Figs. 8–10. Complete hand exoskeleton CAD design — all three views from the progress presentation (page 18).</h6></center>
 
 <p><br /></p>
