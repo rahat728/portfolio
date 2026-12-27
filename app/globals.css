@@ -170,6 +170,10 @@ a:focus-visible {
 @media (min-width: 750px) {
   .project img { max-width: 80%; margin-bottom: 16px; }
 }
+.project video { display: block; max-width: 100%; width: 100%; height: auto; margin: 1rem auto 0.5rem; }
+@media (min-width: 750px) {
+  .project video { max-width: 80%; }
+}
 .project p { margin: 0; font-weight: 400; }
 .project p.br { margin-bottom: 1rem; }
 .project .aspect-ratio { position: relative; width: 100%; height: 0; padding-bottom: 56.25%; margin: 1rem 0 2rem; }

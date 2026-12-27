@@ -24,8 +24,8 @@ export const projectPages = [
     <tr><th>Sensing</th><td>Passive resistive flex sensors in voltage dividers</td></tr>
     <tr><th>Structure</th><td>3D-printed PLA, modular per-finger rocker–link mechanism</td></tr>
     <tr><th>Simulation</th><td>ROS 2 Humble, URDF kinematic model, RViz</td></tr>
-    <tr><th>Estimated cost</th><td>≈US$150 for the full prototype</td></tr>
-    <tr><th>Current stage</th><td>Mechanical + electronic prototype, open-loop; closed-loop control pending</td></tr>
+    <tr><th>Estimated cost</th><td>৳4,812 (≈US$150) for the components in the final cost table</td></tr>
+    <tr><th>Current stage</th><td>Assembled 5-finger prototype, calibration and healthy-volunteer feasibility test completed; open-loop, closed-loop control pending</td></tr>
   </tbody>
 </table>
 
@@ -143,6 +143,89 @@ export const projectPages = [
 
 <p><br /></p>
 
+<h1 id="evaluation">Experimental evaluation &amp; flex-sensor calibration</h1>
+
+<p>The assembled prototype was evaluated in a preliminary feasibility study at KUET on the left hand of one healthy volunteer, with the forearm supported, the wrist strap fastened and the hand resting relaxed on a table. The ESP32 communicated with a PC over USB-serial at 115200 baud; five flex sensors were mounted on a fabric glove beneath the frame, one along the dorsal side of each finger, and calibrated before each trial by recording the ADC value with the finger fully extended and fully flexed. Servo angles were constrained to finger-specific limits throughout.</p>
+
+<p><br /></p>
+
+<p>In <strong>Manual mode</strong> the servos reached the commanded angles within those limits and the ESP32 returned the current angles after every update; in <strong>Auto Cycle mode</strong> (1.0 s per movement, 0.3 s pause, linear interpolation) all five fingers performed repeated grasp-and-release motion. The flex sensor forms a voltage divider with a 9.4 kΩ fixed resistor (two 4.7 kΩ in series) powered from 3.3 V and is read by the ESP32's 12-bit ADC at 200 Hz (5 ms interval), smoothed with a one-dimensional Kalman filter.</p>
+
+<p><br /></p>
+
+<table>
+  <thead>
+    <tr><th>Measurement</th><th>Result</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Sensor characterization</td><td>15 samples: raw ADC 4095 → 3898, output 3.30 V → 3.14 V, flex resistance 0 → 475 Ω, bend 0 → 80.1%; linear fit <code>Bend (%) = 0.169·R + 0.41</code></td></tr>
+    <tr><td>Usable span / noise</td><td>Only ≈250 ADC counts over the 0–600 Ω calibration range against ≈±50 counts of noise; the flat finger saturates the ADC at 4095</td></tr>
+    <tr><td>Response time</td><td>121–208 ms over 12 trials on the index finger; mean ≈176 ms, median ≈182 ms</td></tr>
+    <tr><td>Step response (100° command)</td><td>ADC began to fall ≈0.15 s after the command (from ≈4000 counts) and settled near 2500 counts after ≈1 s</td></tr>
+    <tr><td>Actuation / torque</td><td>MG90S servos drove a relaxed hand through full flexion and extension; fingertip force was observed to be light but not measured, so behaviour on spastic or high-tone hands is unknown</td></tr>
+    <tr><td>Prototype cost</td><td>৳4,812 — led by the five MG90S servos and the flex sensor (৳1,150 each) and the 3D-printed PLA frame (৳850)</td></tr>
+  </tbody>
+</table>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/fig10-bend-vs-resistance.png" alt="Bend percentage versus flex resistance with linear fit" /></p>
+<center><h6>Fig. 8. Bend percentage versus flex resistance with the linear fit used for calibration.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/fig11-adc-vs-resistance.png" alt="ADC value versus flex resistance" /></p>
+<p><img src="/assets/images/projects/exoskeleton/fig12-sensor-voltage.png" alt="Sensor output voltage" /></p>
+<p><img src="/assets/images/projects/exoskeleton/fig13-bend-samples.png" alt="Bend level of each recorded sample" /></p>
+<p><img src="/assets/images/projects/exoskeleton/fig14-resistance-bend.png" alt="Flex resistance and bend percentage per sample" /></p>
+<center><h6>Figs. 9–12. ADC value, output voltage, bend level, flex resistance and bend percentage across the 15 recorded samples.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/fig15-response-time.png" alt="Response time per trial and response distribution" /></p>
+<center><h6>Fig. 13. Response time per trial (left) and distribution (right) — index finger, 12 trials, mean ≈176 ms.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/fig16-step-response.png" alt="Step response of the flex sensor to a 100 degree command" /></p>
+<center><h6>Fig. 14. Flex-sensor step response to a commanded angle of 100°, beyond the 0–600 Ω characterization range.</h6></center>
+
+<p><br /></p>
+
+<p><strong>What these results do and do not show:</strong> the linear fit in Fig. 8 is an internal consistency check (both quantities derive from the same ADC reading), not an accuracy result. Tracking accuracy (RMSE/MAE between commanded servo angle and measured finger flexion), fingertip force, sensor-driven leader-follower control and tests on stroke patients have <em>not</em> been evaluated, and response time was measured on one finger only. Two mechanical issues also appeared during testing: some screws loosened under servo vibration, adding play in the linkage, and some printed PLA parts bent under load.</p>
+
+<p><br /></p>
+
+<h1 id="demos">Demo videos</h1>
+
+<p>Short clips recorded during hardware testing, extracted from the group's final progress presentations:</p>
+
+<p><br /></p>
+
+<video controls preload="none" poster="https://rahat728.github.io/portfolio/assets/videos/exoskeleton/web-app-control.jpg" width="720">
+  <source src="/assets/videos/exoskeleton/web-app-control.mp4" type="video/mp4" />
+  Your browser does not support HTML5 video.
+</video>
+<center><h6>Real-time control of the five fingers through the ESP32 Web App.</h6></center>
+
+<p><br /></p>
+
+<video controls preload="none" poster="https://rahat728.github.io/portfolio/assets/videos/exoskeleton/gui-actuation.jpg" width="720">
+  <source src="/assets/videos/exoskeleton/gui-actuation.mp4" type="video/mp4" />
+  Your browser does not support HTML5 video.
+</video>
+<center><h6>Real-time GUI control and servo actuation of the assembled exoskeleton.</h6></center>
+
+<p><br /></p>
+
+<video controls preload="none" poster="https://rahat728.github.io/portfolio/assets/videos/exoskeleton/flex-sensor-detection.jpg" width="720">
+  <source src="/assets/videos/exoskeleton/flex-sensor-detection.mp4" type="video/mp4" />
+  Your browser does not support HTML5 video.
+</video>
+<center><h6>Flex-sensor-based finger motion detection.</h6></center>
+
+<p><br /></p>
+
 <h1 id="limitations">Current limitations</h1>
 
 <ul>
@@ -157,16 +240,17 @@ export const projectPages = [
 
 <h1 id="next-steps">Next steps</h1>
 
-<p>The immediate plan is to tune the MG90S position controllers, calibrate the flex-sensor voltage dividers against known finger-bend angles, and move the electronics to a custom perfboard. After that comes a closed-loop PID controller that tracks the flex-sensor reference trajectory, a current-sense circuit for indirect force estimation, a pilot usability study, and — after ethics approval — evaluation on chronic stroke survivors using the Fugl–Meyer Assessment. A Wi-Fi therapist dashboard and an IMU module for tremor compensation are also planned.</p>
+<p>Building on the calibration data and feasibility test below, the immediate plan is to improve the sensor signal conditioning (smaller fixed resistor, 100 nF capacitor and soldered joints), secure the fasteners and stiffen the printed links, and move the electronics to a custom perfboard. After that comes one flex sensor per finger, a closed-loop PID controller that tracks the flex-sensor reference trajectory, a current-sense circuit for indirect force estimation, a pilot usability study, and — after ethics approval — evaluation on chronic stroke survivors using the Fugl–Meyer Assessment. A Wi-Fi therapist dashboard and an IMU module for tremor compensation are also planned.</p>
 
 <p><br /></p>
 
 <h1 id="report">Report &amp; code</h1>
 
-<p>Co-authored with <strong>Bishwajit Paul</strong> (Group 5, MTE, KUET). The full written report and all source files are available:</p>
+<p>Co-authored with <strong>Bishwajit Paul</strong> (Group 5, MTE, KUET). The written reports and all source files are available:</p>
 
 <ul>
-  <li><a href="/assets/docs/exoskeleton-report.pdf" target="_blank" rel="noopener noreferrer"><u>Download the full report (PDF)</u></a></li>
+  <li><a href="/assets/docs/exoskeleton-final-report.pdf" target="_blank" rel="noopener noreferrer"><u>Final project report (PDF, 21 pages) — methodology, calibration, response time, cost and feasibility test</u></a></li>
+  <li><a href="/assets/docs/exoskeleton-report.pdf" target="_blank" rel="noopener noreferrer"><u>IEEE-format paper (PDF, 6 pages) — actuator replacement, hardware setup and RViz simulation</u></a></li>
   <li><a href="https://github.com/rahat728/exoskeleton" target="_blank" rel="noopener noreferrer"><u>Source code, URDF, meshes and ESP32 firmware</u></a></li>
 </ul>
 
@@ -174,14 +258,13 @@ export const projectPages = [
 
 <div class="project-note">
   <h3>Project status — what is still pending</h3>
-  <p>This is an active, in-progress prototype. The following items are not available yet and will be added as the project advances:</p>
+  <p>Demo videos, flex-sensor characterization and the first healthy-volunteer feasibility test have been added above. This is still an active prototype; the following items remain:</p>
   <ul>
-    <li><strong>Demo video</strong> — a clip of the assembled device performing a full flexion–extension cycle.</li>
-    <li><strong>Flex-sensor calibration</strong> — the measured sensor-to-bend-angle mapping and validation data.</li>
-    <li><strong>Closed-loop results</strong> — PID tracking performance and current-sense force estimates are still to come.</li>
-    <li><strong>Final integrated prototype</strong> — photos of the perfboard version and the fully assembled wearable.</li>
-    <li><strong>User testing</strong> — the pilot study and Fugl–Meyer evaluation have not started.</li>
-    <li><strong>Publication</strong> — no peer-reviewed paper or DOI yet; the current document is the project report.</li>
+    <li><strong>Closed-loop results</strong> — PID tracking performance, sensor-driven leader-follower control, tracking accuracy (RMSE/MAE), fingertip force and current-sense force estimates.</li>
+    <li><strong>Final integrated prototype</strong> — photos of the perfboard version, secure fasteners and a stiffer printed structure; the current build uses a breadboard and showed loose screws and bent PLA parts.</li>
+    <li><strong>Safety features</strong> — a speed limit for GUI and sensor-driven commands, a signal-timeout response and an emergency stop before any patient use.</li>
+    <li><strong>Clinical user testing</strong> — the pilot study with stroke survivors and Fugl–Meyer assessment (only one healthy volunteer has been tested so far).</li>
+    <li><strong>Publication</strong> — no peer-reviewed paper or DOI yet; the two documents linked above are a course report and an IEEE-format project paper.</li>
   </ul>
   <p>More material will be added as the next phase is completed.</p>
 </div>
