@@ -74,17 +74,54 @@ export const projectPages = [
 
 <h2 id="fabrication">3D-printed structure</h2>
 
-<p>The frame was printed with FDM using 0.2 mm layers, 20–30% cubic infill, a 210 °C nozzle and a 60 °C bed in 1.75 mm PLA. Parts were oriented so that the layer plane was perpendicular to the dominant bending axis, improving inter-layer shear strength at the revolute joints. The assembly has five finger modules, a palm base and an integrated wrist strap; each finger uses a rocker–link mechanism that produces a coupled MCP–PIP–DIP flexion arc from a single servo input.</p>
+<p>The frame was designed in SolidWorks 2022 as a parametric model so the bridge pivot geometry could be adjusted quickly between iterations. Each finger is built from four bridges (input, proximal, middle, distal) connected by revolute joints aligned with the MCP, PIP, and DIP joints, so the frame follows the natural bending path of the finger. A linkage converts the rotation of one servo into coordinated flexion and extension of the three joints, with a single actuator per finger. The structure was printed with FDM in 1.75 mm PLA (0.2 mm layers, 20–30% cubic infill, 210 °C nozzle, 60 °C bed), oriented so the layer plane stayed perpendicular to the dominant bending axis for better inter-layer shear strength at the revolute joints. The full assembly mounts five fingers on a common palm base fixed to the hand with a wrist strap; two variants were printed (with and without the base) so each finger could be characterized before final assembly.</p>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/cad-finger-bridges.jpg" alt="CAD model of the index finger bridges" /></p>
+<center><h6>Fig. 3. CAD model of a finger's four bridges: proximal, middle, distal and input.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/cad-index-finger.jpg" alt="Complete index finger CAD model" /></p>
+<center><h6>Fig. 4. Complete CAD model of the index finger assembly.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/cad-linkage-mechanism.png" alt="Linkage mechanism of the finger" /></p>
+<center><h6>Fig. 5. Linkage mechanism: one servo drives the input bridge to produce coordinated MCP–PIP–DIP flexion and extension.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/cad-all-five-fingers.jpg" alt="CAD model of all five fingers" /></p>
+<center><h6>Fig. 6. CAD model of all five finger modules.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/cad-wrist-strap-base.jpg" alt="Wrist strap and base attached to fingers" /></p>
+<center><h6>Fig. 7. Wrist strap and palm base attached to the finger modules.</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/cad-complete-views.jpg" alt="Complete CAD design views" /></p>
+<p><img src="/assets/images/projects/exoskeleton/cad-complete-design.jpg" alt="Complete hand exoskeleton CAD design" /></p>
+<center><h6>Figs. 8–9. Complete hand exoskeleton CAD design (multiple views).</h6></center>
+
+<p><br /></p>
+
+<p><img src="/assets/images/projects/exoskeleton/printed-skeleton-base.jpg" alt="3D printed hand skeleton with base" /></p>
+<p><img src="/assets/images/projects/exoskeleton/printed-skeleton-nobase.jpg" alt="3D printed hand skeleton without base" /></p>
+<center><h6>Figs. 10–11. 3D-printed PLA hand skeleton (with and without base) used for per-finger characterization before final assembly.</h6></center>
 
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/hand-skeleton.jpg" alt="Fabricated 3D-printed hand skeleton" /></p>
-<center><h6>Fig. 3. Fabricated 3D-printed hand skeleton with all five finger modules, palm base and wrist strap.</h6></center>
+<center><h6>Fig. 12. Fabricated 3D-printed hand skeleton with all five finger modules, palm base and wrist strap.</h6></center>
 
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/breadboard-setup.png" alt="Breadboard hardware setup" /></p>
-<center><h6>Fig. 4. Breadboard prototype integrating the ESP32, PCA9685, MG90S servos and flex sensors.</h6></center>
+<center><h6>Fig. 13. Breadboard prototype integrating the ESP32, PCA9685, MG90S servos and flex sensors.</h6></center>
 
 <p><br /></p>
 
@@ -115,12 +152,12 @@ export const projectPages = [
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/servo-comparison.jpg" alt="MG996R versus MG90S servo comparison" /></p>
-<center><h6>Fig. 5. Side-by-side comparison of the originally specified MG996R (a) and the replacement MG90S (b).</h6></center>
+<center><h6>Fig. 14. Side-by-side comparison of the originally specified MG996R (a) and the replacement MG90S (b).</h6></center>
 
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/servo-assembly.jpg" alt="Five MG90S servos mounted in the palm base" /></p>
-<center><h6>Fig. 6. Five MG90S servos mounted in the palm base, one per finger, with a single 6-pin JST harness.</h6></center>
+<center><h6>Fig. 15. Five MG90S servos mounted in the palm base, one per finger, with a single 6-pin JST harness.</h6></center>
 
 <p><br /></p>
 
@@ -135,7 +172,7 @@ export const projectPages = [
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/rviz-simulation.png" alt="RViz visualization of the exoskeleton kinematic model" /></p>
-<center><h6>Fig. 7. RViz visualisation of the exoskeleton kinematic model executing a coordinated flexion trajectory.</h6></center>
+<center><h6>Fig. 16. RViz visualisation of the exoskeleton kinematic model executing a coordinated flexion trajectory.</h6></center>
 
 <p><br /></p>
 
@@ -170,7 +207,7 @@ export const projectPages = [
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/fig10-bend-vs-resistance.png" alt="Bend percentage versus flex resistance with linear fit" /></p>
-<center><h6>Fig. 8. Bend percentage versus flex resistance with the linear fit used for calibration.</h6></center>
+<center><h6>Fig. 17. Bend percentage versus flex resistance with the linear fit used for calibration.</h6></center>
 
 <p><br /></p>
 
@@ -178,21 +215,21 @@ export const projectPages = [
 <p><img src="/assets/images/projects/exoskeleton/fig12-sensor-voltage.png" alt="Sensor output voltage" /></p>
 <p><img src="/assets/images/projects/exoskeleton/fig13-bend-samples.png" alt="Bend level of each recorded sample" /></p>
 <p><img src="/assets/images/projects/exoskeleton/fig14-resistance-bend.png" alt="Flex resistance and bend percentage per sample" /></p>
-<center><h6>Figs. 9–12. ADC value, output voltage, bend level, flex resistance and bend percentage across the 15 recorded samples.</h6></center>
+<center><h6>Figs. 18–21. ADC value, output voltage, bend level, flex resistance and bend percentage across the 15 recorded samples.</h6></center>
 
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/fig15-response-time.png" alt="Response time per trial and response distribution" /></p>
-<center><h6>Fig. 13. Response time per trial (left) and distribution (right) — index finger, 12 trials, mean ≈176 ms.</h6></center>
+<center><h6>Fig. 22. Response time per trial (left) and distribution (right) — index finger, 12 trials, mean ≈176 ms.</h6></center>
 
 <p><br /></p>
 
 <p><img src="/assets/images/projects/exoskeleton/fig16-step-response.png" alt="Step response of the flex sensor to a 100 degree command" /></p>
-<center><h6>Fig. 14. Flex-sensor step response to a commanded angle of 100°, beyond the 0–600 Ω characterization range.</h6></center>
+<center><h6>Fig. 23. Flex-sensor step response to a commanded angle of 100°, beyond the 0–600 Ω characterization range.</h6></center>
 
 <p><br /></p>
 
-<p><strong>What these results do and do not show:</strong> the linear fit in Fig. 8 is an internal consistency check (both quantities derive from the same ADC reading), not an accuracy result. Tracking accuracy (RMSE/MAE between commanded servo angle and measured finger flexion), fingertip force, sensor-driven leader-follower control and tests on stroke patients have <em>not</em> been evaluated, and response time was measured on one finger only. Two mechanical issues also appeared during testing: some screws loosened under servo vibration, adding play in the linkage, and some printed PLA parts bent under load.</p>
+<p><strong>What these results do and do not show:</strong> the linear fit in Fig. 17 is an internal consistency check (both quantities derive from the same ADC reading), not an accuracy result. Tracking accuracy (RMSE/MAE between commanded servo angle and measured finger flexion), fingertip force, sensor-driven leader-follower control and tests on stroke patients have <em>not</em> been evaluated, and response time was measured on one finger only. Two mechanical issues also appeared during testing: some screws loosened under servo vibration, adding play in the linkage, and some printed PLA parts bent under load.</p>
 
 <p><br /></p>
 
